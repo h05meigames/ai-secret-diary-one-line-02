@@ -80,6 +80,12 @@ function validateLine(line: string): void {
       `diary line must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${count}`,
     );
   }
+  // A diary line is one sentence: it must end on sentence-ending
+  // punctuation, so a trailing fragment or a second half-sentence
+  // smuggled in after a comma can never pass as the entry.
+  if (!/[.!?]$/.test(line)) {
+    throw new Error("diary line must end with sentence-ending punctuation");
+  }
 }
 
 function outputDir(): string {
@@ -119,3 +125,4 @@ writeFileSync(target, line, "utf8");
 const written = readFileSync(target, "utf8");
 if (written !== line) throw new Error("entry.txt does not match the validated line");
 console.log(line);
+console.log(`(${charCount(line)} characters)`);
